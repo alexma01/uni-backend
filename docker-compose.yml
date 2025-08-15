@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dev
+      POSTGRES_PASSWORD: dev
+      POSTGRES_DB: invest
+    ports: ["5432:5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+
+  api-dev:
+    build: .
+    depends_on: [db]
+    environment:
+      DATABASE_URL: postgres://dev:dev@db:5432/invest
+      DB_HOST: db
+      JWT_SECRET: topSecretKey
+      PORT: 3000
+    ports: ["3000:3000"]
+    volumes:
+      - .:/app                
+      - /app/node_modules     
+    command: sh -c "\
+        pnpm generate && \
+        pnpm migrate && \
+        pnpm seed && \
+        pnpm run start:dev \
+      "
+
+volumes:
+  db-data:

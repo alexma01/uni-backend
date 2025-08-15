@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String  @id @default(uuid())
+  email         String  @unique
+  name          String
+  passwordHash  String
+  simulations   Simulation[]
+}
+
+model Simulation {
+  id                 String         @id @default(uuid())
+  userId             String
+  user               User           @relation(fields: [userId], references: [id])
+  title     String   @default("Untitled")
+  initialAmount      Float
+  durationYears      Int
+  investmentType     String
+  riskProfile        String
+  expectedReturnRate Float
+  finalAmount        Float
+  createdAt          DateTime       @default(now())
+  yearlyBreakdown    YearlyResult[]
+
+  @@unique([id, userId])
+}
+
+model YearlyResult {
+  id           String      @id @default(uuid())
+  simulationId String
+  simulation   Simulation  @relation(onDelete: Cascade, fields: [simulationId], references: [id]) 
+  year         Int
+  value        Float
+}
+
